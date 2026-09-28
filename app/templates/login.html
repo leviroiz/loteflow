@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Acessar demonstração | LoteFlow{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/login.css">{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block body %}
+<main class="login-shell">
+  <section class="login-showcase" aria-labelledby="productTitle">
+    <a class="brand-lockup brand-lockup-light" href="/login" aria-label="LoteFlow — início">
+      <img src="/static/brand/mark.svg" alt="" width="42" height="42">
+      <span>LoteFlow</span>
+    </a>
+
+    <div class="showcase-copy">
+      <p class="eyebrow">Operação consignada</p>
+      <p id="productTitle" class="showcase-title">Decisões rápidas.<br>Saldo sob controle.</p>
+      <p>Uma demonstração de portfólio que transforma lotes, acertos e devoluções em uma visão comercial objetiva.</p>
+    </div>
+
+    <div class="showcase-preview" aria-hidden="true">
+      <div class="preview-topline"><span></span><span></span></div>
+      <div class="preview-metrics">
+        <span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span>
+      </div>
+      <div class="preview-chart"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="preview-list"><i></i><i></i><i></i></div>
+    </div>
+
+    <p class="showcase-note"><span aria-hidden="true">◆</span> Ambiente offline com dados 100% sintéticos</p>
+  </section>
+
+  <section class="login-panel" aria-labelledby="loginTitle">
+    <div class="mobile-brand">
+      <img src="/static/brand/mark.svg" alt="" width="38" height="38">
+      <strong>LoteFlow</strong>
+    </div>
+
+    <div class="login-heading">
+      <p class="eyebrow">Acesso à demonstração</p>
+      <h1 id="loginTitle">{% if demo_accounts %}Escolha como explorar{% else %}Acesse sua conta{% endif %}</h1>
+      <p>{% if demo_accounts %}Use uma das personas abaixo ou informe as credenciais demonstrativas.{% else %}Informe as credenciais configuradas neste ambiente.{% endif %}</p>
+    </div>
+
+    {% if demo_accounts %}
+    <div class="persona-grid" role="group" aria-label="Personas de demonstração">
+      {% for account in demo_accounts %}
+      <button class="persona-card" type="button" data-demo-username="{{ account.username }}" data-demo-password="{{ account.password }}">
+        <span class="persona-icon {% if account.role == 'admin' %}persona-admin{% else %}persona-seller{% endif %}" aria-hidden="true">{% if account.role == 'admin' %}A{% else %}V{% endif %}</span>
+        <span><strong>{% if account.role == 'admin' %}Administrador{% else %}Vendedor{% endif %}</strong><small>{% if account.role == 'admin' %}Visão consolidada e filtros{% else %}Carteira com acesso restrito{% endif %}</small></span>
+        <span class="persona-arrow" aria-hidden="true">→</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="separator"><span>ou acesse manualmente</span></div>
+    {% endif %}
+
+    <form id="loginForm" class="login-form" novalidate>
+      <label for="username">
+        <span>Usuário</span>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64" placeholder="seu.usuario">
+      </label>
+      <label for="password">
+        <span>Senha</span>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Sua senha">
+      </label>
+      <div id="loginError" class="login-error" role="alert" aria-live="assertive" hidden></div>
+      <button id="loginButton" class="primary-button login-button" type="submit">
+        <span class="button-spinner" aria-hidden="true"></span>
+        <span class="button-label">Entrar na demonstração</span>
+      </button>
+    </form>
+
+    {% if demo_accounts %}
+    <p class="demo-credentials"><strong>Credenciais públicas:</strong> {% for account in demo_accounts %}{{ account.username }}{% if not loop.last %} ou {% endif %}{% endfor %} · senha {{ demo_accounts[0].password }}</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/login.js"></script>{% endblock %}

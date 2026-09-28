@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Painel de consignados | LoteFlow{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block body %}
+<div id="app" class="app-shell" data-user-role="{{ user.role }}" data-seller-code="{{ user.seller_code or '' }}">
+  <header class="topbar">
+    <a class="brand-lockup" href="/" aria-label="LoteFlow — painel">
+      <img src="/static/brand/mark.svg" alt="" width="38" height="38">
+      <span>LoteFlow</span>
+      <small>Painel de consignados</small>
+    </a>
+
+    {% if user.role == "admin" %}
+    <nav class="mode-switcher" aria-label="Modo de visualização">
+      <button class="mode-button" type="button" data-mode="seller">Carteira</button>
+      <button class="mode-button active" type="button" data-mode="admin" aria-current="page">Administração</button>
+    </nav>
+    {% endif %}
+
+    <div class="user-session">
+      <span class="user-avatar" aria-hidden="true">{{ user.display_name[:1] | upper }}</span>
+      <span class="user-copy">
+        <strong>{{ user.display_name }}</strong>
+        <small>{% if user.role == "admin" %}Perfil administrador{% else %}Perfil vendedor{% endif %}</small>
+      </span>
+      <button id="logoutButton" class="quiet-button" type="button">Sair</button>
+    </div>
+  </header>
+
+  <aside class="demo-strip" aria-label="Controles da demonstração">
+    <div><span class="demo-dot" aria-hidden="true"></span><strong>Modo demonstração</strong><span>Dados fictícios, sem conexão externa</span></div>
+    <label for="scenarioSelect"><span>Cenário</span>
+      <select id="scenarioSelect">
+        <option value="data">Com dados</option>
+        <option value="empty">Sem pendências</option>
+        <option value="error">Falha simulada</option>
+      </select>
+    </label>
+  </aside>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div>
+        <p id="eyebrow" class="eyebrow">{% if user.role == "admin" %}Visão administrativa{% else %}Carteira individual{% endif %}</p>
+        <h1 id="pageTitle">{% if user.role == "admin" %}Panorama das carteiras{% else %}Clientes da sua carteira{% endif %}</h1>
+        <p id="heroCopy" class="hero-copy">{% if user.role == "admin" %}Priorize os lotes com maior saldo e acompanhe a operação em um só lugar.{% else %}Acompanhe os lotes ainda em aberto e concentre os próximos acertos.{% endif %}</p>
+      </div>
+      <div class="hero-actions">
+        <label id="sellerField" class="select-field" for="sellerSelect">
+          <span id="sellerFieldLabel">{% if user.role == "admin" %}Filtrar vendedor{% else %}Vendedor{% endif %}</span>
+          <select id="sellerSelect" disabled><option>Carregando…</option></select>
+        </label>
+        <button id="refreshButton" class="primary-button refresh-button" type="button" disabled>
+          <span class="refresh-icon" aria-hidden="true">↻</span><span>Atualizar</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="actionNotice" class="action-notice" role="alert" hidden></div>
+
+    <section id="metrics" class="metrics{% if user.role == 'admin' %} admin{% endif %}" aria-label="Resumo de saldos pendentes">
+      <article id="sellerMetric" class="metric-card metric-sellers"{% if user.role != "admin" %} hidden{% endif %}>
+        <span class="metric-label">Vendedores ativos</span><strong id="sellerCount">—</strong><small>com pendências na carteira</small>
+      </article>
+      <article class="metric-card metric-clients">
+        <span class="metric-label">Clientes pendentes</span><strong id="clientCount">—</strong><small>com saldo em aberto</small>
+      </article>
+      <article class="metric-card metric-quantity">
+        <span class="metric-label">Itens pendentes</span><strong id="pendingQuantity">—</strong><small>aguardando acerto</small>
+      </article>
+      <article class="metric-card metric-value">
+        <span class="metric-label">Valor pendente</span><strong id="pendingValue">—</strong><small>saldo financeiro aberto</small>
+      </article>
+    </section>
+
+    <section id="sellerSummarySection" class="content-card seller-summary-section" aria-labelledby="sellerSummaryTitle"{% if user.role != "admin" %} hidden{% endif %}>
+      <div class="section-heading">
+        <div><p class="section-kicker">Comparativo</p><h2 id="sellerSummaryTitle">Resumo por vendedor</h2></div>
+        <button id="showAllSellers" class="text-button" type="button">Mostrar todos</button>
+      </div>
+      <div id="sellerSummary" class="seller-summary"></div>
+    </section>
+
+    <section id="adminFilters" class="content-card filters-section" aria-labelledby="filtersTitle"{% if user.role != "admin" %} hidden{% endif %}>
+      <div class="section-heading">
+        <div><p class="section-kicker">Refine a análise</p><h2 id="filtersTitle">Filtros locais</h2></div>
+        <div class="filter-actions">
+          <button id="clearFilters" class="text-button" type="button">Limpar</button>
+          <button id="toggleFilters" class="quiet-button" type="button" aria-expanded="true" aria-controls="filterBody">Recolher <span aria-hidden="true">⌃</span></button>
+        </div>
+      </div>
+      <div id="filterBody" class="filter-grid">
+        <label><span>Última data: de</span><input id="dateFrom" type="date"></label>
+        <label><span>Última data: até</span><input id="dateTo" type="date"></label>
+        <label><span>Qt. mínima</span><input id="qtyMin" type="number" min="0" step="1" placeholder="0"></label>
+        <label><span>Qt. máxima</span><input id="qtyMax" type="number" min="0" step="1" placeholder="Sem limite"></label>
+        <label><span>Valor mínimo</span><input id="valueMin" type="number" min="0" step="0.01" placeholder="R$ 0,00"></label>
+        <label><span>Valor máximo</span><input id="valueMax" type="number" min="0" step="0.01" placeholder="Sem limite"></label>
+      </div>
+    </section>
+
+    <section id="dataPanel" class="data-panel" aria-labelledby="tableTitle" aria-busy="true">
+      <header class="panel-header">
+        <div><p class="section-kicker">Detalhamento</p><h2 id="tableTitle">Lotes com saldo pendente</h2><p id="resultContext" role="status" aria-live="polite">Preparando a demonstração…</p></div>
+        <label class="search-field" for="searchInput">
+          <span class="visually-hidden">Buscar cliente por nome ou código</span>
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar cliente ou código">
+        </label>
+      </header>
+
+      <div id="loadingState" class="loading-state" role="status" aria-live="polite">
+        <div class="loading-copy"><span class="spinner" aria-hidden="true"></span><span><strong>Organizando os lotes</strong><small>Simulando a consulta dos dados…</small></span></div>
+        <div class="skeleton-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div id="errorState" class="state-card error-state" role="alert" hidden>
+        <span class="state-icon" aria-hidden="true">!</span>
+        <div><strong>Não foi possível carregar os dados</strong><p id="errorMessage">Tente novamente em alguns instantes.</p></div>
+        <button id="retryButton" class="secondary-button" type="button">Tentar novamente</button>
+      </div>
+
+      <div id="emptyState" class="state-card empty-state" role="status" aria-live="polite" hidden>
+        <span class="state-icon" aria-hidden="true">◇</span>
+        <div><strong id="emptyTitle">Nenhuma pendência encontrada</strong><p id="emptyMessage">A carteira está em dia.</p></div>
+        <button id="emptyAction" class="secondary-button" type="button" hidden>Limpar filtros</button>
+      </div>
+
+      <div id="tableWrap" class="table-wrap" hidden>
+        <table>
+          <caption class="visually-hidden">Clientes e saldos de lotes consignados pendentes</caption>
+          <thead><tr>
+            <th id="sellerHeader" scope="col" data-sort="seller_name"{% if user.role != "admin" %} hidden{% endif %}><button class="sort-button" type="button">Vendedor <span aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sort="customer_name"><button class="sort-button" type="button">Cliente <span aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sort="last_date"><button class="sort-button" type="button">Último lote <span aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sort="qty_invoiced"><button class="sort-button numeric" type="button">Enviada <span aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sort="qty_sold"><button class="sort-button numeric" type="button">Vendida <span aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sort="qty_returned"><button class="sort-button numeric" type="button">Devolvida <span aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sort="qty_pending" aria-sort="descending"><button class="sort-button numeric" type="button">Pendente <span aria-hidden="true">↓</span></button></th>
+            <th scope="col" data-sort="pending_value"><button class="sort-button numeric" type="button">Valor pendente <span aria-hidden="true">↕</span></button></th>
+          </tr></thead>
+          <tbody id="tableRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="page-footer"><span id="updatedAt">Ainda não atualizado</span><span>Dados exclusivamente sintéticos</span></footer>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/dashboard.js"></script>{% endblock %}

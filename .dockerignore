@@ -1,0 +1,14 @@
+.git
+.github
+.env*
+!.env.example
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+data/*.db*
+tests
+work
+outputs
