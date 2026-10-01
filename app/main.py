@@ -43,7 +43,6 @@ from app.services.consignments import (
     SellerNotFoundError,
 )
 
-
 APP_DIR = Path(__file__).resolve().parent
 logger = logging.getLogger(__name__)
 

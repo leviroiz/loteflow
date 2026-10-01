@@ -10,7 +10,6 @@ from app.config import Settings
 from app.data.mock_data import MOCK_TRANSACTIONS_BY_CUSTOMER, SELLERS
 from app.domain.consignments import calculate_balance
 
-
 DEMO_PERIOD = {"start": "2026-05-01", "end": "2026-08-15"}
 
 

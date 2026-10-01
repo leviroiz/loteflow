@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 ROTATING_INVOICED = 1101
 ROTATING_SOLD = 1102
 ROTATING_RETURNED = 1103

@@ -6,12 +6,11 @@ import hashlib
 import sqlite3
 
 from app.auth import (
-    AuthStore,
     DEMO_ACCOUNTS,
     MAX_ACTIVE_SESSIONS_PER_USER,
+    AuthStore,
     PasswordHasher,
 )
-
 
 TEST_PASSWORD = "portfolio-test-password-2026"
 

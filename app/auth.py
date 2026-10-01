@@ -16,7 +16,6 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-
 PBKDF2_ITERATIONS = 310_000
 MAX_ACTIVE_SESSIONS_PER_USER = 32
 USERNAME_PATTERN = re.compile(r"^[a-z0-9._-]{3,64}$")

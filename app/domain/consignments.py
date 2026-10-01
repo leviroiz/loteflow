@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable
-
 
 # These codes are fictional and exist only to demonstrate two lifecycle strategies.
 OPERATION_RULES: dict[int, tuple[str, str]] = {
