@@ -137,7 +137,7 @@ Eventos monetários usam `Decimal`, evitando resíduos de ponto flutuante. Para 
 
 ```bash
 ruff check .
-pytest --cov=app --cov-report=term-missing
+python -m pytest --cov=app --cov-report=term-missing
 ```
 
 O pipeline em `.github/workflows/ci.yml` executa as mesmas verificações em Python 3.11 e 3.12, tanto em pushes quanto em pull requests, e exige cobertura mínima de 70%.
