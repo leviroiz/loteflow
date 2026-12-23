@@ -62,7 +62,7 @@ flowchart LR
     R --> A["AuthService"]
     R --> S["ConsignmentService"]
     A --> D[("SQLite local")]
-    S --> M["MockDataSource"]
+    S --> M["mock_data.py"]
     M --> C["Cálculo de saldo"]
 ```
 
