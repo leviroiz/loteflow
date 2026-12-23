@@ -135,7 +135,7 @@ quantidade pendente = quantidade enviada - quantidade vendida - quantidade devol
 valor pendente      = valor enviado - valor vendido - valor devolvido
 ```
 
-Eventos monetários usam `Decimal`, evitando resíduos de ponto flutuante. Para a família de operação padrão, ciclos já integralmente quitados são descartados quando um novo ciclo começa. A família de contrato contínuo preserva todo o histórico relevante.
+Eventos monetários usam `Decimal`, evitando resíduos de ponto flutuante. Na família de operação padrão, o ciclo fecha quando não resta peça com o cliente, mesmo que o acerto tenha saído por outro valor, e a diferença não passa para o ciclo seguinte. A família de contrato contínuo preserva todo o histórico relevante.
 
 ## Testes e qualidade
 

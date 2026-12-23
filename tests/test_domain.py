@@ -83,6 +83,55 @@ def test_rotating_lifecycle_keeps_only_the_new_open_cycle():
     assert balance.seller_code == 8_202
 
 
+def test_rotating_cycle_closes_only_when_no_piece_is_left():
+    events = [
+        transaction(
+            code=8_860_001,
+            occurred_at="2026-03-02T09:00:00",
+            operation=1101,
+            value="400.00",
+            quantities=(4,),
+        ),
+        # No piece is left: the cycle closes, even settled for less than shipped.
+        transaction(
+            code=8_860_002,
+            occurred_at="2026-03-06T10:00:00",
+            operation=1102,
+            value="350.00",
+            quantities=(4,),
+        ),
+        transaction(
+            code=8_860_003,
+            occurred_at="2026-03-20T11:00:00",
+            operation=1101,
+            value="300.00",
+            quantities=(3,),
+        ),
+        # One piece is left: the next shipment still belongs to this cycle.
+        transaction(
+            code=8_860_004,
+            occurred_at="2026-03-24T12:00:00",
+            operation=1102,
+            value="200.00",
+            quantities=(2,),
+        ),
+        transaction(
+            code=8_860_005,
+            occurred_at="2026-03-27T13:00:00",
+            operation=1101,
+            value="100.00",
+            quantities=(1,),
+        ),
+    ]
+
+    balance = calculate_balance(events)
+
+    assert balance is not None
+    assert balance.pending_value == Decimal("200.00")
+    assert balance.qty_pending == 2
+    assert balance.qty_invoiced == 4
+
+
 def test_continuous_lifecycle_aggregates_closed_and_open_history():
     events = [
         transaction(

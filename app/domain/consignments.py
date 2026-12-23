@@ -73,7 +73,8 @@ def _current_rotating_cycle(
 ) -> list[tuple[dict[str, Any], int]]:
     """Keep only the current cycle, or the most recently closed one.
 
-    A rotating lifecycle starts over after quantity and value both reach zero.
+    A rotating lifecycle starts over when no piece is left with the customer. A
+    settlement for a different value closes it too: the difference is not carried over.
     A continuous lifecycle is deliberately aggregated in full by ``calculate_balance``.
     """
 
@@ -92,23 +93,17 @@ def _current_rotating_cycle(
     closed_cycles: list[list[tuple[dict[str, Any], int]]] = []
     current_cycle: list[tuple[dict[str, Any], int]] = []
     pending_quantity = 0.0
-    pending_value = _ZERO
 
     for transaction, operation, _ in indexed:
         _, bucket = OPERATION_RULES[operation]
         direction = 1 if bucket == "invoiced" else -1
         pending_quantity += direction * transaction_quantity(transaction)
-        pending_value += direction * _money(transaction.get("total_value"))
         current_cycle.append((transaction, operation))
 
-        if (
-            round(pending_quantity, 3) == 0
-            and pending_value.quantize(_CENT, rounding=ROUND_HALF_UP) == _ZERO
-        ):
+        if round(pending_quantity, 3) == 0:
             closed_cycles.append(current_cycle)
             current_cycle = []
             pending_quantity = 0.0
-            pending_value = _ZERO
 
     if current_cycle:
         return current_cycle
