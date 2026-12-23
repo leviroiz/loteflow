@@ -57,6 +57,40 @@ def test_admin_data_scenario_consolidates_all_demo_wallets():
     )
 
 
+def test_dashboard_lists_only_customers_who_still_have_pieces(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    def event(customer: int, day: int, operation: int, value: str, pieces: int) -> dict:
+        return {
+            "transaction_code": 8_900_000 + day,
+            "transaction_date": f"2026-08-{day:02d}T09:00:00",
+            "customer_code": customer,
+            "customer_name": f"Cliente {customer}",
+            "seller_code": SELLERS[0]["code"],
+            "operation_code": operation,
+            "total_value": value,
+            "items": [{"quantity": pieces}],
+        }
+
+    monkeypatch.setattr(
+        "app.services.consignments.MOCK_TRANSACTIONS_BY_CUSTOMER",
+        {
+            # Every piece was settled, for less than the shipped value.
+            89_001: (
+                event(89_001, 1, 1101, "400.00", 4),
+                event(89_001, 5, 1102, "350.00", 4),
+            ),
+            89_002: (event(89_002, 3, 1101, "100.00", 1),),
+        },
+    )
+
+    payload = asyncio.run(service().admin_dashboard())
+
+    assert [row["customer_code"] for row in payload["items"]] == [89_002]
+    assert payload["summary"]["clients"] == 1
+    assert payload["summary"]["pending_value"] == 100
+
+
 @pytest.mark.parametrize("dashboard", ["seller", "admin"])
 def test_empty_scenario_has_a_stable_zero_summary(dashboard: str):
     dashboard_service = service()
