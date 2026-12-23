@@ -4,6 +4,10 @@ Painel demonstrativo para acompanhar lotes consignados, acertos de venda, devolu
 
 > **Projeto de demonstração.** As pessoas, empresas, códigos, datas, transações e valores deste repositório são fictícios. As credenciais abaixo são públicas e não devem ser reutilizadas em produção.
 
+**[Abrir a demonstração no navegador](https://leviroiz.github.io/gestao-lotes-consignados-demo/).** É uma versão estática, com outro visual e os mesmos dados sintéticos. O login, as permissões e o cálculo do saldo ficam no servidor deste repositório: veja [Executar localmente](#executar-localmente).
+
+![Painel do administrador: 5 clientes pendentes, 26 itens e R$ 3.160,00 em aberto, com o resumo por vendedor e a tabela de lotes](docs/images/painel-administrador.png)
+
 ## O problema
 
 Operações de consignação distribuem produtos antes do acerto financeiro. Quando envio, venda e devolução vivem em eventos separados, a equipe precisa responder rapidamente:
